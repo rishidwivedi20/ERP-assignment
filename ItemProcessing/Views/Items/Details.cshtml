@@ -1,0 +1,115 @@
+@model ItemProcessing.Models.ViewModels.ItemTreeViewModel
+@{
+    ViewData["Title"] = $"Details — {Model?.Name}";
+    var item = ViewBag.Item as ItemProcessing.Models.Item;
+}
+
+<div class="page-header">
+    <h1>📋 Item Details</h1>
+    <p class="subtitle">Full details and child hierarchy for this item.</p>
+</div>
+
+@if (Model != null && item != null)
+{
+    <div class="card-modern mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>📄 @Model.Name</span>
+            @if (Model.IsProcessed)
+            {
+                <span class="badge-processed">✅ Processed</span>
+            }
+            else
+            {
+                <span class="badge-unprocessed">⏳ Pending</span>
+            }
+        </div>
+        <div class="card-body">
+            <div class="detail-grid mb-3">
+                <div class="detail-item">
+                    <div class="label">Item ID</div>
+                    <div class="value">#@Model.Id</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Name</div>
+                    <div class="value">@Model.Name</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Weight</div>
+                    <div class="value">@Model.Weight.ToString("F4") kg</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Parent</div>
+                    <div class="value">
+                        @if (Model.ParentItemId.HasValue)
+                        {
+                            <a asp-action="Details" asp-route-id="@Model.ParentItemId" class="text-decoration-none">
+                                🔗 @(Model.ParentName ?? $"Item #{Model.ParentItemId}")
+                            </a>
+                        }
+                        else
+                        {
+                            <text>— Root Item</text>
+                        }
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Children</div>
+                    <div class="value">@Model.ChildCount</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Created</div>
+                    <div class="value">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 flex-wrap">
+                @if (!Model.IsProcessed)
+                {
+                    <a asp-action="Process" asp-route-id="@Model.Id" class="btn-primary-modern">
+                        ⚙️ Process Item
+                    </a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-outline-modern">
+                        ✏️ Edit
+                    </a>
+                }
+                @if (Model.ChildCount == 0)
+                {
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn-danger-modern">
+                        🗑 Delete
+                    </a>
+                }
+                <a asp-action="Index" class="btn-secondary-modern">
+                    ← Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Child hierarchy *@
+    @if (Model.Children != null && Model.Children.Any())
+    {
+        <div class="card-modern">
+            <div class="card-header">
+                📂 Child Hierarchy (@Model.ChildCount direct children)
+            </div>
+            <div class="card-body">
+                <ul class="item-tree">
+                    @foreach (var child in Model.Children)
+                    {
+                        await Html.RenderPartialAsync("_ItemTree", child);
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="card-modern">
+        <div class="card-body empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h3>Item not found</h3>
+            <a asp-action="Index" class="btn-primary-modern">← Back to List</a>
+        </div>
+    </div>
+}

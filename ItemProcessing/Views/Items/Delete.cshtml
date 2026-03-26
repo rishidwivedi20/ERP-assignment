@@ -1,0 +1,61 @@
+@model ItemProcessing.Models.Item
+@{
+    ViewData["Title"] = "Delete Item";
+}
+
+<div class="page-header">
+    <h1>🗑 Delete Item</h1>
+    <p class="subtitle">Are you sure you want to permanently delete this item?</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="card-modern">
+            <div class="card-body">
+                <div class="delete-warning mb-4">
+                    <div class="icon">⚠️</div>
+                    <h4>This action cannot be undone</h4>
+                    <p class="text-muted mb-0">The following item will be permanently removed.</p>
+                </div>
+
+                <div class="detail-grid mb-4">
+                    <div class="detail-item">
+                        <div class="label">Name</div>
+                        <div class="value">@Model.Name</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="label">Weight</div>
+                        <div class="value">@Model.Weight.ToString("F4") kg</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="label">Status</div>
+                        <div class="value">
+                            @if (Model.IsProcessed)
+                            {
+                                <span class="badge-processed">✅ Processed</span>
+                            }
+                            else
+                            {
+                                <span class="badge-unprocessed">⏳ Pending</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="label">Created</div>
+                        <div class="value">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</div>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" class="d-flex gap-3">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn-danger-modern">
+                        🗑 Yes, Delete
+                    </button>
+                    <a asp-action="Index" class="btn-secondary-modern">
+                        ← Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

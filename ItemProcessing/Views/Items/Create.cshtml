@@ -1,0 +1,48 @@
+@model ItemProcessing.Models.Item
+@{
+    ViewData["Title"] = "Create New Item";
+}
+
+<div class="page-header">
+    <h1>➕ Create New Item</h1>
+    <p class="subtitle">Add a new root-level item to the inventory.</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="card-modern">
+            <div class="card-header">📄 Item Details</div>
+            <div class="card-body">
+                <form asp-action="Create" class="form-modern" id="createForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-modern alert-error-modern mb-3"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="Name" class="form-label">Item Name</label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Raw Material Batch A" autofocus />
+                        <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Weight" class="form-label">Weight (kg)</label>
+                        <input asp-for="Weight" class="form-control" type="number" step="0.0001" min="0.0001"
+                               placeholder="e.g. 10.5000" />
+                        <span asp-validation-for="Weight" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn-primary-modern">
+                            💾 Create Item
+                        </button>
+                        <a asp-action="Index" class="btn-secondary-modern">
+                            ← Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

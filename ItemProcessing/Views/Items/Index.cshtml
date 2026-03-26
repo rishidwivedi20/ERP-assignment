@@ -1,0 +1,45 @@
+@model IEnumerable<ItemProcessing.Models.ViewModels.ItemTreeViewModel>
+@{
+    ViewData["Title"] = "All Items";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h1>📦 Item Inventory</h1>
+        <p class="subtitle">Manage and process your items. Click "Process" to split an item into sub-parts.</p>
+    </div>
+    <a asp-action="Create" class="btn-primary-modern">
+        ➕ New Item
+    </a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="card-modern">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>📂 Item Hierarchy</span>
+            <span class="weight-badge">@Model.Count() root item(s)</span>
+        </div>
+        <div class="card-body">
+            <ul class="item-tree">
+                @foreach (var item in Model)
+                {
+                    await Html.RenderPartialAsync("_ItemTree", item);
+                }
+            </ul>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card-modern">
+        <div class="card-body empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No items yet</h3>
+            <p>Create your first item to get started with processing.</p>
+            <a asp-action="Create" class="btn-primary-modern">
+                ➕ Create First Item
+            </a>
+        </div>
+    </div>
+}

@@ -1,0 +1,63 @@
+@model ItemProcessing.Models.ViewModels.ItemTreeViewModel
+
+@* Recursive partial view for rendering item hierarchy with connecting lines *@
+
+<li class="tree-node">
+    <div class="tree-node-content">
+        <span class="tree-node-icon">
+            @if (Model.IsProcessed)
+            {
+                <text>📁</text>
+            }
+            else
+            {
+                <text>📄</text>
+            }
+        </span>
+        <span class="tree-node-name">@Model.Name</span>
+        <span class="weight-badge">@Model.Weight.ToString("F4") kg</span>
+
+        @if (Model.IsProcessed)
+        {
+            <span class="badge-processed">✅ Processed</span>
+        }
+        else
+        {
+            <span class="badge-unprocessed">⏳ Pending</span>
+        }
+
+        @if (Model.ChildCount > 0)
+        {
+            <span style="font-size:0.8rem; color:var(--text-muted);">(@Model.ChildCount children)</span>
+        }
+
+        <div class="tree-node-actions">
+            <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.Id"
+               class="btn-sm-action btn-view">👁 View</a>
+
+            @if (!Model.IsProcessed)
+            {
+                <a asp-controller="Items" asp-action="Process" asp-route-id="@Model.Id"
+                   class="btn-sm-action btn-process">⚙️ Process</a>
+                <a asp-controller="Items" asp-action="Edit" asp-route-id="@Model.Id"
+                   class="btn-sm-action btn-edit">✏️ Edit</a>
+            }
+
+            @if (Model.ChildCount == 0)
+            {
+                <a asp-controller="Items" asp-action="Delete" asp-route-id="@Model.Id"
+                   class="btn-sm-action btn-delete">🗑 Delete</a>
+            }
+        </div>
+    </div>
+
+    @if (Model.Children != null && Model.Children.Any())
+    {
+        <ul class="item-tree">
+            @foreach (var child in Model.Children)
+            {
+                await Html.RenderPartialAsync("_ItemTree", child);
+            }
+        </ul>
+    }
+</li>
